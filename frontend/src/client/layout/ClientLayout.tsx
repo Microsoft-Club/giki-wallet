@@ -1,9 +1,8 @@
-import { ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Wallet, MessageSquarePlus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ClientNavbar, Footer } from '@/shared/components/layout';
 import { BottomNav } from '@/shared/components/layout/BottomNav';
-import { TransactionHistory } from '@/client/modules/wallet/components/TransactionHistory';
 import { FeedbackModal } from '@/client/modules/feedback/components/FeedbackModal';
 import { useFeedback } from '@/client/modules/feedback/hooks/useFeedback';
 import { Button } from '@/shared/components/ui/button';
@@ -18,11 +17,10 @@ interface ClientLayoutProps {
 export const ClientLayout = ({ children }: ClientLayoutProps) => {
     const navigate = useNavigate();
     const { user, signOut } = useAuthStore();
-    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
 
     const handleHistoryClick = () => {
-        setIsHistoryOpen(true);
+        navigate('/transactions');
     };
 
     const handleTopUpClick = () => {
@@ -106,10 +104,6 @@ export const ClientLayout = ({ children }: ClientLayoutProps) => {
                 <BottomNav />
 
                 {/* Modals */}
-                <TransactionHistory
-                    isOpen={isHistoryOpen}
-                    onClose={() => setIsHistoryOpen(false)}
-                />
                 <FeedbackModal
                     isOpen={isFeedbackOpen}
                     onClose={closeFeedback}
