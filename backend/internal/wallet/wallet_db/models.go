@@ -101,6 +101,25 @@ func (ns NullGikiWalletAuditEventType) Value() (driver.Value, error) {
 	return string(ns.GikiWalletAuditEventType), nil
 }
 
+type GikiPadelPaddleBooking struct {
+	BookingID    uuid.UUID        `json:"booking_id"`
+	PaddleSlotID uuid.UUID        `json:"paddle_slot_id"`
+	UserID       uuid.UUID        `json:"user_id"`
+	BallPicker   bool             `json:"ball_picker"`
+	Payment      pgtype.Numeric   `json:"payment"`
+	SocietyName  pgtype.Text      `json:"society_name"`
+	IsCancelled  bool             `json:"is_cancelled"`
+	CreatedAt    pgtype.Timestamp `json:"created_at"`
+}
+
+type GikiPadelPaddleSlot struct {
+	SlotID             uuid.UUID   `json:"slot_id"`
+	StartTime          pgtype.Time `json:"start_time"`
+	EndTime            pgtype.Time `json:"end_time"`
+	SlotDate           pgtype.Date `json:"slot_date"`
+	AvailabilityStatus string      `json:"availability_status"`
+}
+
 type GikiTransportDriver struct {
 	ID            uuid.UUID   `json:"id"`
 	Name          string      `json:"name"`
@@ -340,6 +359,7 @@ type GikiWalletTransaction struct {
 	ReferenceID string      `json:"reference_id"`
 	Description pgtype.Text `json:"description"`
 	CreatedAt   time.Time   `json:"created_at"`
+	Tag         pgtype.Text `json:"tag"`
 }
 
 type GikiWalletUser struct {

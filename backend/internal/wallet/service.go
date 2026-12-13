@@ -43,6 +43,7 @@ func (s *Service) executeDoubleEntryTransaction(
 	txnType string,
 	referenceID string,
 	description string,
+	tag string,
 ) error {
 
 	walletQ := s.q
@@ -99,6 +100,7 @@ func (s *Service) executeDoubleEntryTransaction(
 	}
 
 	txnHeader, err := walletQ.CreateTransactionHeader(ctx, wallet.CreateTransactionHeaderParams{
+		Tag:         tag,
 		Type:        txnType,
 		ReferenceID: referenceID,
 		Description: common.StringToText(description),
@@ -165,11 +167,30 @@ func (s *Service) ExecuteTransaction(
 	description string,
 ) error {
 
+	tag := "TRANSPORT"
+	if txnType == "PADEL_BOOKING" {
+		tag = "PADDLE"
+	}
 	return s.executeDoubleEntryTransaction(
 		ctx, tx, senderWalletID, receiverWalletID, amount,
-		txnType, referenceID, description,
+		txnType, referenceID, description, tag,
 	)
 
+}
+
+// RefundPadelBooking reverses the original transfer, including any add-on in its total.
+func (s *Service) RefundPadelBooking(ctx context.Context, tx pgx.Tx, bookingID, ownerID uuid.UUID, paidMinor int64) error {
+	charge, err := s.q.WithTx(tx).GetPadelCharge(ctx, wallet.GetPadelChargeParams{
+		ReferenceID: bookingID.String(), OwnerID: ownerID, PaidMinor: paidMinor,
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return commonerrors.New("PADEL_PAYMENT_CONFLICT", 409, "Cannot verify an unrefunded booking payment")
+	}
+	if err != nil {
+		return commonerrors.Wrap(ErrDatabase, err)
+	}
+	return s.executeDoubleEntryTransaction(ctx, tx, charge.RevenueID, charge.PersonalID,
+		paidMinor, "REFUND", bookingID.String(), "Padel booking cancellation", "PADDLE")
 }
 
 func (s *Service) RefundTicket(ctx context.Context, tx pgx.Tx, userID uuid.UUID, amount int64, referenceID string, description string) error {
@@ -210,6 +231,7 @@ func (s *Service) VerifyBookingDebitExists(ctx context.Context, ticketID string)
 	}
 	return true, nil
 }
+
 // VerifyRefundExists checks that a REFUND transaction already exists for the given ticket ID.
 // Used during reconciliation to prevent issuing duplicate refunds.
 func (s *Service) VerifyRefundExists(ctx context.Context, ticketID string) (bool, error) {
