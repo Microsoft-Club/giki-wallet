@@ -3,7 +3,7 @@ import { useTransportStore } from '../store';
 import { formatDateTime } from '../utils';
 import { TicketCard } from '../components/TicketCard';
 import { TicketCardSkeleton } from '../components/TicketCardSkeleton';
-import { Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { MyTicket } from '../validators';
 
 export const TicketsPage = () => {
@@ -42,7 +42,15 @@ export const TicketsPage = () => {
     return (
         <div className="space-y-4 max-w-5xl mx-auto pb-20 px-4 md:px-0">
             {/* Simplified Header */}
-            <h1 className="text-xl font-bold text-gray-900 mb-4">My Tickets</h1>
+            <div className="flex items-center justify-between mb-4">
+                <h1 className="text-xl font-bold text-gray-900">My Tickets</h1>
+                <Link
+                    to="/padel/bookings"
+                    className="text-sm font-semibold text-teal-700 hover:text-teal-800"
+                >
+                    Padel bookings →
+                </Link>
+            </div>
 
             {/* Active Holds Section */}
             {activeHolds.length > 0 && (
