@@ -10,6 +10,7 @@ import (
 	"github.com/hash-walker/giki-wallet/internal/config_management"
 	"github.com/hash-walker/giki-wallet/internal/feedback"
 	"github.com/hash-walker/giki-wallet/internal/middleware"
+	"github.com/hash-walker/giki-wallet/internal/padel"
 	"github.com/hash-walker/giki-wallet/internal/payment"
 	"github.com/hash-walker/giki-wallet/internal/transport"
 	"github.com/hash-walker/giki-wallet/internal/user"
@@ -29,6 +30,7 @@ type Server struct {
 	AuditHandler *audit.Handler
 	Config       *config_management.Handler
 	Feedback     *feedback.Handler
+	Padel        *padel.Handler
 }
 
 func NewServer(
@@ -42,6 +44,7 @@ func NewServer(
 	auditHandler *audit.Handler,
 	configHandler *config_management.Handler,
 	feedbackHandler *feedback.Handler,
+	padelHandler *padel.Handler,
 ) *Server {
 	return &Server{
 		Router:       chi.NewRouter(),
@@ -55,6 +58,7 @@ func NewServer(
 		AuditHandler: auditHandler,
 		Config:       configHandler,
 		Feedback:     feedbackHandler,
+		Padel:        padelHandler,
 	}
 }
 
@@ -122,6 +126,14 @@ func (s *Server) MountRoutes() {
 			r.Delete("/tickets/{ticket_id}", s.Transport.CancelTicket)
 			r.Post("/confirm", s.Transport.ConfirmBatch)
 		})
+	})
+
+	// Padel admin (PADEL_ADMIN or SUPER_ADMIN only).
+	// Kept outside the /admin group so PADEL_ADMIN does not get transport/finance pages.
+	r.Route("/padel/admin", func(r chi.Router) {
+		r.Use(s.Auth.Authenticate)                   // no or invalid token -> 401 JSON
+		r.Use(auth.RequireRole(auth.RolePadelAdmin)) // SUPER_ADMIN always passes
+		r.Get("/slots", s.Padel.HandleAdminWeeklySlots)
 	})
 
 	r.Route("/wallet", func(r chi.Router) {
