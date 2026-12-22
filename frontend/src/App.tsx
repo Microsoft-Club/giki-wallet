@@ -31,6 +31,7 @@ import PaymentResultPage from '@/client/modules/wallet/pages/PaymentResultPage';
 import { TicketsPage } from '@/client/modules/transport/pages/TicketsPage';
 import BookingConfirmationPage from '@/client/modules/transport/pages/BookingConfirmationPage';
 import PassengerDetailsPage from '@/client/modules/transport/pages/PassengerDetailsPage';
+import { UserPadelDashboard } from '@/client/modules/padel/pages/UserPadelDashboard';
 
 // Shared components
 import { AccountPage } from '@/shared/modules/auth/pages/AccountPage';
@@ -149,6 +150,15 @@ const router = createBrowserRouter([
                 element: <PassengerDetailsPage />,
             },
         ],
+    },
+    {
+        path: '/padel',
+        element: (
+            <ClientLayout>
+                <RequireAuth />
+            </ClientLayout>
+        ),
+        children: [{ index: true, element: <UserPadelDashboard /> }],
     },
     {
         path: '/top-up',
