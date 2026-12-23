@@ -28,6 +28,7 @@ import AboutPage from '@/client/pages/AboutPage';
 import { TransportPage } from '@/client/modules/transport/pages/TransportPage';
 import TopUpPage from '@/client/modules/wallet/pages/TopUpPage';
 import PaymentResultPage from '@/client/modules/wallet/pages/PaymentResultPage';
+import { TransactionHistoryPage } from '@/client/modules/wallet/pages/TransactionHistoryPage';
 import { TicketsPage } from '@/client/modules/transport/pages/TicketsPage';
 import BookingConfirmationPage from '@/client/modules/transport/pages/BookingConfirmationPage';
 import PassengerDetailsPage from '@/client/modules/transport/pages/PassengerDetailsPage';
@@ -199,6 +200,20 @@ const router = createBrowserRouter([
             {
                 index: true,
                 element: <TicketsPage />,
+            },
+        ],
+    },
+    {
+        path: '/transactions',
+        element: (
+            <ClientLayout>
+                <RequireAuth />
+            </ClientLayout>
+        ),
+        children: [
+            {
+                index: true,
+                element: <TransactionHistoryPage />,
             },
         ],
     },
