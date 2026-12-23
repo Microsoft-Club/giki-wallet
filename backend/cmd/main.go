@@ -115,7 +115,7 @@ func main() {
 	feedbackService := feedback.NewService(pool)
 	feedbackHandler := feedback.NewHandler(feedbackService)
 
-	padelService := padel.NewService(pool, loc, walletService, auditService)
+	padelService := padel.NewService(pool, loc)
 	padelHandler := padel.NewHandler(padelService)
 
 	srv := api.NewServer(userHandler, authHandler, paymentHandler, transportHandler, walletHandler, newWorker, auditService, auditHandler, configHandler, feedbackHandler, padelHandler)

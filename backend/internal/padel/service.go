@@ -5,25 +5,20 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/hash-walker/giki-wallet/internal/audit"
 	commonerrors "github.com/hash-walker/giki-wallet/internal/common/errors"
 	"github.com/hash-walker/giki-wallet/internal/padel/padel_db"
 	"github.com/hash-walker/giki-wallet/internal/types"
-	"github.com/hash-walker/giki-wallet/internal/wallet"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Service struct {
-	pool   *pgxpool.Pool
-	wallet *wallet.Service
-	audit  *audit.Service
-	q      *padel_db.Queries
-	loc    *time.Location
+	q   *padel_db.Queries
+	loc *time.Location
 }
 
-func NewService(dbPool *pgxpool.Pool, loc *time.Location, wallets *wallet.Service, logs *audit.Service) *Service {
-	return &Service{pool: dbPool, q: padel_db.New(dbPool), loc: loc, wallet: wallets, audit: logs}
+func NewService(dbPool *pgxpool.Pool, loc *time.Location) *Service {
+	return &Service{q: padel_db.New(dbPool), loc: loc}
 }
 
 // GetWeeklySlots returns every slot between start and end (both included),
@@ -59,7 +54,7 @@ func (s *Service) GetWeeklySlots(ctx context.Context, start, end time.Time) (*We
 				UserName:    row.UserName.String,
 				UserEmail:   row.UserEmail.String,
 				BallPicker:  row.BallPicker.Bool,
-				Payment:     row.Payment,
+				Payment:     row.Payment.String,
 				SocietyName: row.SocietyName.String,
 				BookedAt:    row.BookedAt.Time,
 			}

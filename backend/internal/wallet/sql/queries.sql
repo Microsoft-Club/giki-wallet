@@ -25,26 +25,9 @@ SELECT * FROM giki_wallet.transactions
 WHERE type = $1 AND reference_id = $2;
 
 -- name: CreateTransactionHeader :one
-INSERT INTO giki_wallet.transactions(type, reference_id, description, tag)
-VALUES ($1, $2, $3, sqlc.arg(tag)::varchar)
+INSERT INTO giki_wallet.transactions(type, reference_id, description)
+VALUES ($1, $2, $3)
 RETURNING id, created_at;
-
--- name: GetPadelCharge :one
-SELECT debit.wallet_id AS personal_id, credit.wallet_id AS revenue_id
-FROM giki_wallet.transactions t
-JOIN giki_wallet.ledger debit ON debit.transaction_id = t.id
-JOIN giki_wallet.wallets payer ON payer.id = debit.wallet_id
-JOIN giki_wallet.ledger credit ON credit.transaction_id = t.id
-JOIN giki_wallet.wallets revenue ON revenue.id = credit.wallet_id
-WHERE t.tag = 'PADDLE' AND t.type = 'PADEL_BOOKING'
-  AND t.reference_id = sqlc.arg(reference_id)
-  AND payer.user_id = sqlc.arg(owner_id)::uuid AND payer.type = 'PERSONAL'
-  AND revenue.type = 'SYS_REVENUE' AND revenue.user_id IS NULL
-  AND credit.amount = sqlc.arg(paid_minor)::bigint AND debit.amount = -credit.amount
-  AND (SELECT count(*) FROM giki_wallet.ledger WHERE transaction_id = t.id) = 2
-  AND NOT EXISTS (SELECT 1 FROM giki_wallet.transactions refund
-                  WHERE refund.reference_id = t.reference_id AND refund.type = 'REFUND')
-FOR UPDATE OF t;
 
 
 

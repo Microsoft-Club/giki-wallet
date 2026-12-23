@@ -50,8 +50,8 @@ func (q *Queries) CreateLedgerEntry(ctx context.Context, arg CreateLedgerEntryPa
 }
 
 const createTransactionHeader = `-- name: CreateTransactionHeader :one
-INSERT INTO giki_wallet.transactions(type, reference_id, description, tag)
-VALUES ($1, $2, $3, $4::varchar)
+INSERT INTO giki_wallet.transactions(type, reference_id, description)
+VALUES ($1, $2, $3)
 RETURNING id, created_at
 `
 
@@ -59,7 +59,6 @@ type CreateTransactionHeaderParams struct {
 	Type        string      `json:"type"`
 	ReferenceID string      `json:"reference_id"`
 	Description pgtype.Text `json:"description"`
-	Tag         string      `json:"tag"`
 }
 
 type CreateTransactionHeaderRow struct {
@@ -68,12 +67,7 @@ type CreateTransactionHeaderRow struct {
 }
 
 func (q *Queries) CreateTransactionHeader(ctx context.Context, arg CreateTransactionHeaderParams) (CreateTransactionHeaderRow, error) {
-	row := q.db.QueryRow(ctx, createTransactionHeader,
-		arg.Type,
-		arg.ReferenceID,
-		arg.Description,
-		arg.Tag,
-	)
+	row := q.db.QueryRow(ctx, createTransactionHeader, arg.Type, arg.ReferenceID, arg.Description)
 	var i CreateTransactionHeaderRow
 	err := row.Scan(&i.ID, &i.CreatedAt)
 	return i, err
@@ -393,42 +387,6 @@ func (q *Queries) GetOrCreateWalletAtomic(ctx context.Context, arg GetOrCreateWa
 	return i, err
 }
 
-const getPadelCharge = `-- name: GetPadelCharge :one
-SELECT debit.wallet_id AS personal_id, credit.wallet_id AS revenue_id
-FROM giki_wallet.transactions t
-JOIN giki_wallet.ledger debit ON debit.transaction_id = t.id
-JOIN giki_wallet.wallets payer ON payer.id = debit.wallet_id
-JOIN giki_wallet.ledger credit ON credit.transaction_id = t.id
-JOIN giki_wallet.wallets revenue ON revenue.id = credit.wallet_id
-WHERE t.tag = 'PADDLE' AND t.type = 'PADEL_BOOKING'
-  AND t.reference_id = $1
-  AND payer.user_id = $2::uuid AND payer.type = 'PERSONAL'
-  AND revenue.type = 'SYS_REVENUE' AND revenue.user_id IS NULL
-  AND credit.amount = $3::bigint AND debit.amount = -credit.amount
-  AND (SELECT count(*) FROM giki_wallet.ledger WHERE transaction_id = t.id) = 2
-  AND NOT EXISTS (SELECT 1 FROM giki_wallet.transactions refund
-                  WHERE refund.reference_id = t.reference_id AND refund.type = 'REFUND')
-FOR UPDATE OF t
-`
-
-type GetPadelChargeParams struct {
-	ReferenceID string    `json:"reference_id"`
-	OwnerID     uuid.UUID `json:"owner_id"`
-	PaidMinor   int64     `json:"paid_minor"`
-}
-
-type GetPadelChargeRow struct {
-	PersonalID uuid.UUID `json:"personal_id"`
-	RevenueID  uuid.UUID `json:"revenue_id"`
-}
-
-func (q *Queries) GetPadelCharge(ctx context.Context, arg GetPadelChargeParams) (GetPadelChargeRow, error) {
-	row := q.db.QueryRow(ctx, getPadelCharge, arg.ReferenceID, arg.OwnerID, arg.PaidMinor)
-	var i GetPadelChargeRow
-	err := row.Scan(&i.PersonalID, &i.RevenueID)
-	return i, err
-}
-
 const getSystemWalletByName = `-- name: GetSystemWalletByName :one
 SELECT id, user_id, name, type, status, currency, created_at FROM giki_wallet.wallets
 WHERE name = $1
@@ -457,7 +415,7 @@ func (q *Queries) GetSystemWalletByName(ctx context.Context, arg GetSystemWallet
 }
 
 const getTransactionHeaderByTypeAndRef = `-- name: GetTransactionHeaderByTypeAndRef :one
-SELECT id, type, reference_id, description, created_at, tag FROM giki_wallet.transactions
+SELECT id, type, reference_id, description, created_at FROM giki_wallet.transactions
 WHERE type = $1 AND reference_id = $2
 `
 
@@ -475,7 +433,6 @@ func (q *Queries) GetTransactionHeaderByTypeAndRef(ctx context.Context, arg GetT
 		&i.ReferenceID,
 		&i.Description,
 		&i.CreatedAt,
-		&i.Tag,
 	)
 	return i, err
 }
