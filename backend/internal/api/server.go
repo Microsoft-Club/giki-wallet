@@ -134,7 +134,6 @@ func (s *Server) MountRoutes() {
 		r.Use(s.Auth.Authenticate)                   // no or invalid token -> 401 JSON
 		r.Use(auth.RequireRole(auth.RolePadelAdmin)) // SUPER_ADMIN always passes
 		r.Get("/slots", s.Padel.HandleAdminWeeklySlots)
-		r.Post("/bookings/{booking_id}/cancel", s.Padel.CancelBooking)
 	})
 
 	r.Route("/wallet", func(r chi.Router) {
