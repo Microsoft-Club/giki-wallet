@@ -21,6 +21,7 @@ type Querier interface {
 	GetLedgerEntriesByWallet(ctx context.Context, arg GetLedgerEntriesByWalletParams) ([]GetLedgerEntriesByWalletRow, error)
 	GetOrCreateSystemWalletAtomic(ctx context.Context, arg GetOrCreateSystemWalletAtomicParams) (GikiWalletWallet, error)
 	GetOrCreateWalletAtomic(ctx context.Context, arg GetOrCreateWalletAtomicParams) (GikiWalletWallet, error)
+	GetPadelCharge(ctx context.Context, arg GetPadelChargeParams) (GetPadelChargeRow, error)
 	GetSystemWalletByName(ctx context.Context, arg GetSystemWalletByNameParams) (GikiWalletWallet, error)
 	GetTransactionHeaderByTypeAndRef(ctx context.Context, arg GetTransactionHeaderByTypeAndRefParams) (GikiWalletTransaction, error)
 	GetWallet(ctx context.Context, userID pgtype.UUID) (GikiWalletWallet, error)
