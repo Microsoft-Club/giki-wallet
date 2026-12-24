@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff, History, Wallet, RotateCcw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/shared/components/ui/button';
 import { useWalletModuleStore } from '../store';
 import { TransactionHistory } from './TransactionHistory';
 
 export const WalletCard = () => {
+    const navigate = useNavigate();
     const { balance, currency, isDataLoading, fetchBalance } = useWalletModuleStore();
     const [showBalance, setShowBalance] = useState(true);
     const [showHistory, setShowHistory] = useState(false);
@@ -67,6 +69,16 @@ export const WalletCard = () => {
                         className="w-12 h-12 p-0 text-gray-400 hover:text-white hover:bg-white/10 rounded-xl"
                     >
                         <RotateCcw className={`w-5 h-5 ${isDataLoading ? 'animate-spin' : ''}`} />
+                    </Button>
+                </div>
+                <div className="mt-2 flex justify-center">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => navigate('/transactions')}
+                        className="h-8 border-white/20 bg-white/5 px-3 text-xs text-gray-200 hover:bg-white/10 hover:text-white"
+                    >
+                        View detailed transactions history
                     </Button>
                 </div>
             </div>
