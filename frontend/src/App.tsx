@@ -228,6 +228,20 @@ const router = createBrowserRouter([
         ],
     },
     {
+        path: '/transactions',
+        element: (
+            <ClientLayout>
+                <RequireAuth />
+            </ClientLayout>
+        ),
+        children: [
+            {
+                index: true,
+                element: <TransactionHistoryPage />,
+            },
+        ],
+    },
+    {
         element: (
             <AdminLayout>
                 <AdminProtectedRoute />
