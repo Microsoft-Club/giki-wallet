@@ -15,7 +15,15 @@ export default defineConfig({
             '/auth': 'http://localhost:8080',
             '/payment': 'http://localhost:8080',
             '/routes': 'http://localhost:8080',
-            '/admin': 'http://localhost:8080',
+            '/admin': {
+                target: 'http://localhost:8080',
+                bypass: (req) => {
+                    const pathname = req.url?.split('?')[0];
+                    if (pathname === '/admin/signin' || pathname === '/admin/signin/') {
+                        return req.url;
+                    }
+                },
+            },
             '/booking': 'http://localhost:8080',
         }
     },

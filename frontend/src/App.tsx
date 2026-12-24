@@ -154,15 +154,6 @@ const router = createBrowserRouter([
         ],
     },
     {
-        path: '/padel',
-        element: (
-            <ClientLayout>
-                <RequireAuth />
-            </ClientLayout>
-        ),
-        children: [{ index: true, element: <UserPadelDashboard /> }],
-    },
-    {
         path: '/top-up',
         element: (
             <ClientLayout>
@@ -213,8 +204,11 @@ const router = createBrowserRouter([
         ),
         children: [
             {
-                path: 'bookings',
                 index: true,
+                element: <UserPadelDashboard/>
+            },
+            {
+                path: 'booking',
                 element: <MyPadelBookingsPage />,
             },
         ],
