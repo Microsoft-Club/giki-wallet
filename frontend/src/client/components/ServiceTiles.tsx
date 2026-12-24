@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { ArrowRightLeft, ArrowUpCircle, Bus, Ticket, User, ChevronRight } from 'lucide-react';
+import { ArrowUpCircle, Bus, Ticket, User, Volleyball } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useWallet } from '@/context/WalletContext';
 import { cn } from '@/lib/utils';
 
@@ -14,6 +15,7 @@ type Tile = {
 
 export const ServiceTiles = ({ onTransportClick }: { onTransportClick?: () => void }) => {
     const { onTopUpClick, onMyTicketsClick, onMyAccountClick } = useWallet();
+    const navigate = useNavigate();
 
     const tiles = useMemo<Tile[]>(
         () => {
@@ -32,6 +34,13 @@ export const ServiceTiles = ({ onTransportClick }: { onTransportClick?: () => vo
                     description: 'Book rides',
                     icon: Bus,
                     onClick: onTransportClick,
+                },
+                {
+                    key: 'padel',
+                    title: 'Padel',
+                    description: 'Book padel court',
+                    icon: Volleyball,
+                    onClick: () => navigate('/padel'),
                 },
                 {
                     key: 'tickets',
@@ -53,7 +62,7 @@ export const ServiceTiles = ({ onTransportClick }: { onTransportClick?: () => vo
 
             return allTiles;
         },
-        [onMyAccountClick, onMyTicketsClick, onTopUpClick, onTransportClick]
+        [navigate, onMyAccountClick, onMyTicketsClick, onTopUpClick, onTransportClick]
     );
 
     return (

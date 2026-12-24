@@ -28,10 +28,12 @@ import AboutPage from '@/client/pages/AboutPage';
 import { TransportPage } from '@/client/modules/transport/pages/TransportPage';
 import TopUpPage from '@/client/modules/wallet/pages/TopUpPage';
 import PaymentResultPage from '@/client/modules/wallet/pages/PaymentResultPage';
+import { TransactionHistoryPage } from '@/client/modules/wallet/pages/TransactionHistoryPage';
 import { TicketsPage } from '@/client/modules/transport/pages/TicketsPage';
 import BookingConfirmationPage from '@/client/modules/transport/pages/BookingConfirmationPage';
 import PassengerDetailsPage from '@/client/modules/transport/pages/PassengerDetailsPage';
 import { MyPadelBookingsPage } from '@/client/modules/padel';
+import { UserPadelDashboard } from '@/client/modules/padel/pages/UserPadelDashboard';
 
 // Shared components
 import { AccountPage } from '@/shared/modules/auth/pages/AccountPage';
@@ -150,6 +152,15 @@ const router = createBrowserRouter([
                 element: <PassengerDetailsPage />,
             },
         ],
+    },
+    {
+        path: '/padel',
+        element: (
+            <ClientLayout>
+                <RequireAuth />
+            </ClientLayout>
+        ),
+        children: [{ index: true, element: <UserPadelDashboard /> }],
     },
     {
         path: '/top-up',
