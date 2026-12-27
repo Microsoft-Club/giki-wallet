@@ -32,6 +32,10 @@ export const getBookingStatus = (b: PadelBooking, now: Date = new Date()): Padel
     return 'UPCOMING_LOCKED';
 };
 
+/** The user's non-cancelled booking on a given day, if any (one booking per person per day). */
+export const findActiveBookingOnDay = (bookings: PadelBooking[], slotDate: string) =>
+    bookings.find((b) => !b.is_cancelled && b.slot_date === slotDate);
+
 export const isUpcoming = (status: PadelBookingStatus) =>
     status === 'UPCOMING_CANCELLABLE' || status === 'UPCOMING_LOCKED' || status === 'IN_PROGRESS';
 

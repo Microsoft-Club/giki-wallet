@@ -45,7 +45,7 @@ export const TicketsPage = () => {
             <div className="flex items-center justify-between mb-4">
                 <h1 className="text-xl font-bold text-gray-900">My Tickets</h1>
                 <Link
-                    to="/padel/bookings"
+                    to="/padel/booking"
                     className="text-sm font-semibold text-teal-700 hover:text-teal-800"
                 >
                     Padel bookings →

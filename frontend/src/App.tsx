@@ -32,7 +32,7 @@ import { TransactionHistoryPage } from '@/client/modules/wallet/pages/Transactio
 import { TicketsPage } from '@/client/modules/transport/pages/TicketsPage';
 import BookingConfirmationPage from '@/client/modules/transport/pages/BookingConfirmationPage';
 import PassengerDetailsPage from '@/client/modules/transport/pages/PassengerDetailsPage';
-import { MyPadelBookingsPage } from '@/client/modules/padel';
+import { BookPadelSlotPage, MyPadelBookingsPage } from '@/client/modules/padel';
 import { UserPadelDashboard } from '@/client/modules/padel/pages/UserPadelDashboard';
 
 // Shared components
@@ -210,6 +210,10 @@ const router = createBrowserRouter([
             {
                 path: 'booking',
                 element: <MyPadelBookingsPage />,
+            },
+            {
+                path: 'book',
+                element: <BookPadelSlotPage />,
             },
         ],
     },

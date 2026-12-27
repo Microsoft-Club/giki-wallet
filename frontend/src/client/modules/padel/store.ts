@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/lib/errors';
-import { cancelPadelBooking, getMyPadelBookings } from './api';
-import type { PadelBooking } from './types';
+import { cancelPadelBooking, createPadelBooking, getMyPadelBookings } from './api';
+import type { CreatePadelBookingRequest, PadelBooking } from './types';
 import { formatGBux } from './utils';
 
 interface PadelBookingsState {
@@ -11,6 +11,9 @@ interface PadelBookingsState {
     error: string | null;
     cancellingId: string | null;
     fetchMyBookings: () => Promise<void>;
+    creating: boolean;
+    /** Books and pays for a slot. Returns the new booking; throws PadelBookingError on refusal. */
+    createBooking: (req: CreatePadelBookingRequest) => Promise<PadelBooking>;
     /** Returns true when the booking was cancelled and refunded. */
     cancelBooking: (bookingId: string) => Promise<boolean>;
 }
@@ -20,6 +23,18 @@ export const usePadelBookingsStore = create<PadelBookingsState>((set, get) => ({
     loading: false,
     error: null,
     cancellingId: null,
+    creating: false,
+
+    createBooking: async (req) => {
+        set({ creating: true });
+        try {
+            const { booking } = await createPadelBooking(req);
+            set((state) => ({ bookings: [...state.bookings, booking] }));
+            return booking;
+        } finally {
+            set({ creating: false });
+        }
+    },
 
     fetchMyBookings: async () => {
         set({ loading: true, error: null });

@@ -39,3 +39,23 @@ export type PadelBookingStatus =
     | 'PLAYED'
     | 'REFUNDED'
     | 'CANCELLED_BY_ADMIN';
+
+/** A 1-hour slot the user picked on the weekly calendar (#9). */
+export interface PadelSlotSelection {
+    court_name: string;
+    slot_date: string; // YYYY-MM-DD
+    start_time: string; // HH:mm
+    end_time: string; // HH:mm
+}
+
+export interface CreatePadelBookingRequest extends PadelSlotSelection {
+    ball_picker: boolean;
+}
+
+export interface CreatePadelBookingResponse {
+    booking: PadelBooking;
+    new_balance?: number;
+}
+
+/** Why the backend refused a booking, so the UI can explain it. */
+export type PadelBookingErrorCode = 'ALREADY_BOOKED_TODAY' | 'SLOT_TAKEN' | 'SLOT_IN_PAST' | 'INSUFFICIENT_BALANCE';
