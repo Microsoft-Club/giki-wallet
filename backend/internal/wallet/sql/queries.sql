@@ -93,12 +93,32 @@ RETURNING *;
 -- name: GetLedgerEntriesByWallet :many
 SELECT
     l.id, l.amount, l.balance_after, l.created_at, COUNT(*) OVER() as total_count,
-    t.type, t.reference_id, t.description
+    t.type, t.reference_id, t.description, t.tag
 FROM giki_wallet.ledger l
          JOIN giki_wallet.transactions t ON l.transaction_id = t.id
 WHERE l.wallet_id = $1
 ORDER BY l.created_at DESC, l.id DESC
 LIMIT $2 OFFSET $3;
+
+-- name: GetPadelBookingsForHistory :many
+SELECT
+    b.booking_id, s.slot_date, s.start_time, s.end_time, b.ball_picker, b.is_cancelled,
+    EXISTS (
+        SELECT 1 FROM giki_wallet.transactions t
+        WHERE t.reference_id = b.booking_id::text
+          AND t.type IN ('REFUND', 'PADEL_REFUND', 'PADEL_ADMIN_REFUND')
+          AND t.tag = 'PADDLE'
+    ) AS is_refunded,
+    EXISTS (
+        SELECT 1 FROM giki_wallet.system_audit_logs a
+        WHERE a.target_id = b.booking_id
+          AND a.action = 'ADMIN_CANCEL_PADEL_BOOKING'
+          AND a.status = 'SUCCESS'
+    ) AS cancelled_by_admin
+FROM giki_padel.paddle_booking b
+JOIN giki_padel.paddle_slots s ON s.slot_id = b.paddle_slot_id
+WHERE b.user_id = sqlc.arg(user_id)
+  AND b.booking_id = ANY(sqlc.arg(booking_ids)::uuid[]);
 
 -- name: GetAdminRevenueTransactions :many
 SELECT

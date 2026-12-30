@@ -252,7 +252,7 @@ All endpoints are served under `/api` via the Nginx reverse proxy. Authenticatio
 | `DELETE` | `/transport/tickets/:ticket_id` | Cancel a ticket |
 | **Wallet** | | |
 | `GET` | `/wallet/balance` | Get wallet balance |
-| `GET` | `/wallet/history` | Transaction history (paginated) |
+| `GET` | `/wallet/history` | Transaction history, newest first (`page`, `page_size` up to 100). Padel entries include slot times and booking status |
 
 ### Admin Endpoints (`/admin/*`)
 

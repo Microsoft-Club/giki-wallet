@@ -368,14 +368,14 @@
 							"host": ["{{base_url}}"],
 							"path": ["wallet", "history"]
 						},
-						"description": "Get the authenticated user's wallet transaction history.\n\n**Auth:** Bearer token required"
+						"description": "Get the authenticated user's wallet transaction history, newest first.\n\nOptional query params: `page` (default 1) and `page_size` (default and maximum 100).\n\nPadel entries carry `padel_booking` with the slot date and times, a `status` (CONFIRMED, CANCELLED, REFUNDED) and `cancelled_by` (USER, ADMIN or null).\n\n**Auth:** Bearer token required"
 					},
 					"response": [
 						{
 							"name": "200 OK",
 							"status": "OK",
 							"code": 200,
-							"body": "{\n  \"data\": [\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"amount\": 500.00,\n      \"balance_after\": 1500.00,\n      \"type\": \"TOPUP\",\n      \"reference_id\": \"T20250115abc\",\n      \"description\": \"JazzCash top-up\",\n      \"created_at\": \"2025-01-15T10:30:00Z\"\n    }\n  ],\n  \"total_count\": 1,\n  \"page\": 1,\n  \"page_size\": 20\n}",
+							"body": "[\n  {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"amount\": -600.0,\n    \"balance_after\": 900.0,\n    \"type\": \"PADEL_BOOKING\",\n    \"reference_id\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\n    \"description\": \"Padel slot booking\",\n    \"created_at\": \"2026-12-28T10:30:00Z\",\n    \"padel_booking\": {\n      \"booking_id\": \"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\n      \"slot_date\": \"2026-12-30\",\n      \"start_time\": \"17:00:00\",\n      \"end_time\": \"18:00:00\",\n      \"ball_picker\": true,\n      \"status\": \"CONFIRMED\",\n      \"cancelled_by\": null\n    }\n  }\n]",
 							"header": [{ "key": "Content-Type", "value": "application/json" }]
 						}
 					]

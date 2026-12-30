@@ -46,7 +46,8 @@ func (h *Handler) GetHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, err := h.service.GetUserHistory(r.Context(), userID)
+	page, pageSize := historyPage(r)
+	res, err := h.service.GetUserHistory(r.Context(), userID, page, pageSize)
 	if err != nil {
 		middleware.HandleError(w, err, requestID)
 		return
