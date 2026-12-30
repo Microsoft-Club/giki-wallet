@@ -140,6 +140,23 @@ func (e *bookingEnv) balance(id uuid.UUID) float64 {
 	return b.Balance
 }
 
+// lastTransaction returns the newest entry of GET /wallet/history.
+func (e *bookingEnv) lastTransaction(user uuid.UUID) wallet.TransactionHistoryItem {
+	e.t.Helper()
+	req := httptest.NewRequest("GET", "/wallet/history", nil)
+	req.Header.Set("Authorization", e.token(user))
+	rec := httptest.NewRecorder()
+	e.server.Router.ServeHTTP(rec, req)
+	var reply struct {
+		Data []wallet.TransactionHistoryItem
+	}
+	e.must(json.Unmarshal(rec.Body.Bytes(), &reply))
+	if len(reply.Data) == 0 {
+		e.t.Fatalf("no history: %d %s", rec.Code, rec.Body)
+	}
+	return reply.Data[0]
+}
+
 func (e *bookingEnv) day(offset int) string {
 	return time.Now().In(e.loc).AddDate(0, 0, offset).Format("2006-01-02")
 }
@@ -228,9 +245,7 @@ func TestPadelBooking(t *testing.T) {
 		WHERE b.booking_id=$1 AND b.user_id=$2 AND b.payment=600.50 AND b.ball_picker AND s.availability_status='BOOKED'`, b.BookingID, student) != 1 {
 		t.Error("booking or slot not saved correctly")
 	}
-	history, err := e.wallets.GetUserHistory(ctx, student)
-	e.must(err)
-	if h := history[0]; h.Type != "PADEL_BOOKING" || h.ReferenceID != b.BookingID.String() || h.Amount != -600.5 ||
+	if h := e.lastTransaction(student); h.Type != "PADEL_BOOKING" || h.ReferenceID != b.BookingID.String() || h.Amount != -600.5 ||
 		!strings.Contains(h.Description, "ball picker") {
 		t.Errorf("wrong history entry: %+v", h)
 	}
