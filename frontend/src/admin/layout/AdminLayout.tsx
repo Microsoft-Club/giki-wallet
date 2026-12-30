@@ -18,6 +18,7 @@ const adminNavItems = [
     // Management Group
     { path: '/admin/users', label: 'Users', icon: Users },
     { path: '/admin/transactions', label: 'Transactions', icon: Receipt },
+    { path: '/admin/padel-transactions', label: 'Padel Txns', icon: Receipt },
     { path: '/admin/gateway-transactions', label: 'Gateway Txns', icon: Receipt },
     { path: '/admin/logs', label: 'System Logs', icon: Shield },
     { path: '/admin/system', label: 'System Status', icon: Settings },

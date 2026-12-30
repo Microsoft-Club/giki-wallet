@@ -15,6 +15,7 @@ import { TicketsPage as AdminTicketsPage } from '@/admin/modules/tickets/pages/T
 import { UsersPage } from '@/admin/modules/users/pages/UsersPage';
 import { TransactionsPage } from '@/admin/modules/transactions/pages/TransactionsPage';
 import { GatewayTransactionsPage } from '@/admin/modules/gateway-transactions/pages/GatewayTransactionsPage';
+import { PadelTransactionsPage } from '@/admin/modules/padel-transactions';
 import { HistoryPage } from '@/admin/modules/history/pages/HistoryPage';
 import { CreateTripPage } from '@/admin/modules/trips/pages/CreateTripPage';
 import { TripsPage } from '@/admin/modules/trips/pages/TripsPage';
@@ -269,6 +270,10 @@ const router = createBrowserRouter([
             {
                 path: '/admin/transactions',
                 element: <TransactionsPage />,
+            },
+            {
+                path: '/admin/padel-transactions',
+                element: <PadelTransactionsPage />,
             },
             {
                 path: '/admin/gateway-transactions',
