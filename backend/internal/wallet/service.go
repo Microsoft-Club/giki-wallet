@@ -305,14 +305,18 @@ func (s *Service) GetUserBalance(ctx context.Context, userID uuid.UUID) (*Balanc
 	}, nil
 }
 
-func (s *Service) GetUserHistory(ctx context.Context, userID uuid.UUID) ([]TransactionHistoryItem, error) {
+// GetUserHistory returns one page of the user's ledger, newest first.
+func (s *Service) GetUserHistory(ctx context.Context, userID uuid.UUID, page, pageSize int) ([]TransactionHistoryItem, error) {
 	w, err := s.GetOrCreateWallet(ctx, nil, userID)
 	if err != nil {
 		return nil, err
 	}
 
-	history, err := s.GetWalletHistory(ctx, w.ID, 1, 100)
+	history, err := s.GetWalletHistory(ctx, w.ID, page, pageSize)
 	if err != nil {
+		return nil, err
+	}
+	if err := s.attachPadelBookings(ctx, userID, history.Data); err != nil {
 		return nil, err
 	}
 	return history.Data, nil
@@ -340,7 +344,7 @@ func (s *Service) GetWalletHistory(ctx context.Context, walletID uuid.UUID, page
 			ID:           e.ID,
 			Amount:       float64(e.Amount) / 100.0,
 			BalanceAfter: float64(e.BalanceAfter) / 100.0,
-			Type:         e.Type,
+			Type:         historyType(e.Type, common.TextToString(e.Tag)),
 			ReferenceID:  e.ReferenceID,
 			Description:  common.TextToString(e.Description),
 			CreatedAt:    e.CreatedAt,

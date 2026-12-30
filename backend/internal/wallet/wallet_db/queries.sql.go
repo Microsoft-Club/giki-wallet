@@ -268,7 +268,7 @@ func (q *Queries) GetLedgerEntriesByReference(ctx context.Context, referenceID s
 const getLedgerEntriesByWallet = `-- name: GetLedgerEntriesByWallet :many
 SELECT
     l.id, l.amount, l.balance_after, l.created_at, COUNT(*) OVER() as total_count,
-    t.type, t.reference_id, t.description
+    t.type, t.reference_id, t.description, t.tag
 FROM giki_wallet.ledger l
          JOIN giki_wallet.transactions t ON l.transaction_id = t.id
 WHERE l.wallet_id = $1
@@ -291,6 +291,7 @@ type GetLedgerEntriesByWalletRow struct {
 	Type         string      `json:"type"`
 	ReferenceID  string      `json:"reference_id"`
 	Description  pgtype.Text `json:"description"`
+	Tag          pgtype.Text `json:"tag"`
 }
 
 func (q *Queries) GetLedgerEntriesByWallet(ctx context.Context, arg GetLedgerEntriesByWalletParams) ([]GetLedgerEntriesByWalletRow, error) {
@@ -311,6 +312,7 @@ func (q *Queries) GetLedgerEntriesByWallet(ctx context.Context, arg GetLedgerEnt
 			&i.Type,
 			&i.ReferenceID,
 			&i.Description,
+			&i.Tag,
 		); err != nil {
 			return nil, err
 		}
@@ -391,6 +393,72 @@ func (q *Queries) GetOrCreateWalletAtomic(ctx context.Context, arg GetOrCreateWa
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const getPadelBookingsForHistory = `-- name: GetPadelBookingsForHistory :many
+SELECT
+    b.booking_id, s.slot_date, s.start_time, s.end_time, b.ball_picker, b.is_cancelled,
+    EXISTS (
+        SELECT 1 FROM giki_wallet.transactions t
+        WHERE t.reference_id = b.booking_id::text
+          AND t.type IN ('REFUND', 'PADEL_REFUND', 'PADEL_ADMIN_REFUND')
+          AND t.tag = 'PADDLE'
+    ) AS is_refunded,
+    EXISTS (
+        SELECT 1 FROM giki_wallet.system_audit_logs a
+        WHERE a.target_id = b.booking_id
+          AND a.action = 'ADMIN_CANCEL_PADEL_BOOKING'
+          AND a.status = 'SUCCESS'
+    ) AS cancelled_by_admin
+FROM giki_padel.paddle_booking b
+JOIN giki_padel.paddle_slots s ON s.slot_id = b.paddle_slot_id
+WHERE b.user_id = $1
+  AND b.booking_id = ANY($2::uuid[])
+`
+
+type GetPadelBookingsForHistoryParams struct {
+	UserID     uuid.UUID   `json:"user_id"`
+	BookingIds []uuid.UUID `json:"booking_ids"`
+}
+
+type GetPadelBookingsForHistoryRow struct {
+	BookingID        uuid.UUID   `json:"booking_id"`
+	SlotDate         pgtype.Date `json:"slot_date"`
+	StartTime        pgtype.Time `json:"start_time"`
+	EndTime          pgtype.Time `json:"end_time"`
+	BallPicker       bool        `json:"ball_picker"`
+	IsCancelled      bool        `json:"is_cancelled"`
+	IsRefunded       bool        `json:"is_refunded"`
+	CancelledByAdmin bool        `json:"cancelled_by_admin"`
+}
+
+func (q *Queries) GetPadelBookingsForHistory(ctx context.Context, arg GetPadelBookingsForHistoryParams) ([]GetPadelBookingsForHistoryRow, error) {
+	rows, err := q.db.Query(ctx, getPadelBookingsForHistory, arg.UserID, arg.BookingIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetPadelBookingsForHistoryRow
+	for rows.Next() {
+		var i GetPadelBookingsForHistoryRow
+		if err := rows.Scan(
+			&i.BookingID,
+			&i.SlotDate,
+			&i.StartTime,
+			&i.EndTime,
+			&i.BallPicker,
+			&i.IsCancelled,
+			&i.IsRefunded,
+			&i.CancelledByAdmin,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const getPadelCharge = `-- name: GetPadelCharge :one
