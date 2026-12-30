@@ -19,6 +19,7 @@ type SystemWalletName string
 
 const (
 	TransportSystemWallet SystemWalletName = "Transport Revenue"
+	PadelSystemWallet     SystemWalletName = "Padel Revenue"
 	GikiWallet            SystemWalletName = "GIKI Wallet"
 )
 

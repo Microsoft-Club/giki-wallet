@@ -250,6 +250,9 @@ All endpoints are served under `/api` via the Nginx reverse proxy. Authenticatio
 | `POST` | `/transport/confirm` | Confirm batch booking |
 | `GET` | `/transport/tickets` | List user's tickets |
 | `DELETE` | `/transport/tickets/:ticket_id` | Cancel a ticket |
+| **Padel** | | |
+| `GET` | `/padel/prices` | Current slot price and ball picker fee, in G-Bux |
+| `POST` | `/padel/bookings` | Book a 1-hour slot (optional ball picker), paid from the wallet |
 | **Wallet** | | |
 | `GET` | `/wallet/balance` | Get wallet balance |
 | `GET` | `/wallet/history` | Transaction history (paginated) |
