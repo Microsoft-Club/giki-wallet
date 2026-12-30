@@ -23,6 +23,9 @@ import (
 const (
 	dateLayout   = "2006-01-02"
 	slotDuration = time.Hour
+
+	// Users can cancel, with a full refund, up to this long before the start.
+	cancellationNotice = 3 * time.Hour
 )
 
 type Service struct {
@@ -159,14 +162,83 @@ func (s *Service) CreateBooking(ctx context.Context, userID uuid.UUID, req Creat
 		res.Booking.BallPickerFee = &fee
 	}
 
-	// The booking is already paid, so a failed balance read must not look like
-	// a failed booking.
-	if balance, err := s.wallet.GetUserBalance(ctx, userID); err != nil {
-		log.Printf("padel: balance after booking %s: %v", booking.BookingID, err)
-	} else {
-		res.NewBalance = &balance.Balance
-	}
+	res.NewBalance = s.balanceAfter(ctx, userID, booking.BookingID)
 	return res, nil
+}
+
+// CancelBooking cancels the user's own booking and refunds everything they
+// paid for it. The cancellation, freed slot and refund are saved together or
+// not at all.
+func (s *Service) CancelBooking(ctx context.Context, userID, bookingID uuid.UUID) (*CancelBookingResponse, error) {
+	var refunded int64
+	err := common.WithTransaction(ctx, s.pool, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+
+		// Someone else's booking is reported as not found.
+		booking, err := q.GetUserBookingForUpdate(ctx, padel_db.GetUserBookingForUpdateParams{BookingID: bookingID, UserID: userID})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrBookingNotFound
+		}
+		if err != nil {
+			return commonerrors.Wrap(commonerrors.ErrDatabase, err)
+		}
+		if booking.IsCancelled {
+			return ErrAlreadyCancelled
+		}
+		// Checked after waiting for the lock, as the cutoff may have passed by then.
+		if !canCancel(s.slotStart(booking.SlotDate, booking.StartTime), time.Now()) {
+			return ErrCancellationClosed
+		}
+
+		if err := q.CancelBooking(ctx, bookingID); err != nil {
+			return commonerrors.Wrap(commonerrors.ErrDatabase, err)
+		}
+		if err := q.MarkSlotFree(ctx, booking.PaddleSlotID); err != nil {
+			return commonerrors.Wrap(commonerrors.ErrDatabase, err)
+		}
+
+		if booking.PaidMinor == 0 {
+			return nil
+		}
+		// Adds the refund to the user's transaction history. It fails if the
+		// original payment is missing or was already refunded.
+		if err := s.wallet.RefundPadelBooking(ctx, tx, bookingID, userID, booking.PaidMinor); err != nil {
+			return err
+		}
+		refunded = booking.PaidMinor
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &CancelBookingResponse{
+		BookingID:      bookingID,
+		RefundedAmount: toGBux(refunded),
+		NewBalance:     s.balanceAfter(ctx, userID, bookingID),
+	}, nil
+}
+
+// slotStart combines a stored slot date and time, which are GIKI local time.
+func (s *Service) slotStart(date pgtype.Date, start pgtype.Time) time.Time {
+	y, m, d := date.Time.Date()
+	return time.Date(y, m, d, 0, 0, 0, 0, s.loc).Add(sinceMidnight(types.LocalTime{Time: start}))
+}
+
+func canCancel(start, now time.Time) bool {
+	return !now.After(start.Add(-cancellationNotice))
+}
+
+// balanceAfter returns the wallet balance once a booking or cancellation is
+// saved. By then the money has moved, so a failed read is only logged: it must
+// not look like the request itself failed.
+func (s *Service) balanceAfter(ctx context.Context, userID, bookingID uuid.UUID) *float64 {
+	balance, err := s.wallet.GetUserBalance(ctx, userID)
+	if err != nil {
+		log.Printf("padel: read balance after booking %s changed: %v", bookingID, err)
+		return nil
+	}
+	return &balance.Balance
 }
 
 // parseSlot validates the request and returns the slot's start and end in GIKI time.

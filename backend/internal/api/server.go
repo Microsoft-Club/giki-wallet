@@ -132,6 +132,7 @@ func (s *Server) MountRoutes() {
 		r.Use(s.Auth.Authenticate)
 		r.Get("/prices", s.Padel.GetPrices)
 		r.Post("/bookings", s.Padel.CreateBooking)
+		r.Post("/bookings/{booking_id}/cancel", s.Padel.CancelBooking)
 	})
 
 	r.Route("/wallet", func(r chi.Router) {

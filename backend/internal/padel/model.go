@@ -41,3 +41,9 @@ type BookingResponse struct {
 	IsCancelled   bool            `json:"is_cancelled"`
 	CreatedAt     time.Time       `json:"created_at"`
 }
+
+type CancelBookingResponse struct {
+	BookingID      uuid.UUID `json:"booking_id"`
+	RefundedAmount float64   `json:"refunded_amount"` // G-Bux
+	NewBalance     *float64  `json:"new_balance,omitempty"`
+}

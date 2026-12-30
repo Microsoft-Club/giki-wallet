@@ -11,10 +11,13 @@ import (
 )
 
 type Querier interface {
+	CancelBooking(ctx context.Context, bookingID uuid.UUID) error
 	CreateBooking(ctx context.Context, arg CreateBookingParams) (CreateBookingRow, error)
 	GetSlotForUpdate(ctx context.Context, arg GetSlotForUpdateParams) (GikiPadelPaddleSlot, error)
+	GetUserBookingForUpdate(ctx context.Context, arg GetUserBookingForUpdateParams) (GetUserBookingForUpdateRow, error)
 	HasActiveBookingOnDate(ctx context.Context, arg HasActiveBookingOnDateParams) (bool, error)
 	MarkSlotBooked(ctx context.Context, slotID uuid.UUID) error
+	MarkSlotFree(ctx context.Context, slotID uuid.UUID) error
 }
 
 var _ Querier = (*Queries)(nil)
