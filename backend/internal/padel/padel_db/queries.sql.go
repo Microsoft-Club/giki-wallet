@@ -13,6 +13,16 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const cancelBooking = `-- name: CancelBooking :exec
+UPDATE giki_padel.paddle_booking SET is_cancelled = TRUE
+WHERE booking_id = $1
+`
+
+func (q *Queries) CancelBooking(ctx context.Context, bookingID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, cancelBooking, bookingID)
+	return err
+}
+
 const createBooking = `-- name: CreateBooking :one
 INSERT INTO giki_padel.paddle_booking (paddle_slot_id, user_id, ball_picker, payment)
 VALUES ($1, $2, $3, $4::bigint / 100.0)
@@ -70,6 +80,41 @@ func (q *Queries) GetSlotForUpdate(ctx context.Context, arg GetSlotForUpdatePara
 	return i, err
 }
 
+const getUserBookingForUpdate = `-- name: GetUserBookingForUpdate :one
+SELECT b.paddle_slot_id, b.is_cancelled, (b.payment * 100)::bigint AS paid_minor,
+    s.slot_date, s.start_time
+FROM giki_padel.paddle_booking b
+JOIN giki_padel.paddle_slots s ON s.slot_id = b.paddle_slot_id
+WHERE b.booking_id = $1 AND b.user_id = $2
+FOR UPDATE OF s, b
+`
+
+type GetUserBookingForUpdateParams struct {
+	BookingID uuid.UUID `json:"booking_id"`
+	UserID    uuid.UUID `json:"user_id"`
+}
+
+type GetUserBookingForUpdateRow struct {
+	PaddleSlotID uuid.UUID   `json:"paddle_slot_id"`
+	IsCancelled  bool        `json:"is_cancelled"`
+	PaidMinor    int64       `json:"paid_minor"`
+	SlotDate     pgtype.Date `json:"slot_date"`
+	StartTime    pgtype.Time `json:"start_time"`
+}
+
+func (q *Queries) GetUserBookingForUpdate(ctx context.Context, arg GetUserBookingForUpdateParams) (GetUserBookingForUpdateRow, error) {
+	row := q.db.QueryRow(ctx, getUserBookingForUpdate, arg.BookingID, arg.UserID)
+	var i GetUserBookingForUpdateRow
+	err := row.Scan(
+		&i.PaddleSlotID,
+		&i.IsCancelled,
+		&i.PaidMinor,
+		&i.SlotDate,
+		&i.StartTime,
+	)
+	return i, err
+}
+
 const hasActiveBookingOnDate = `-- name: HasActiveBookingOnDate :one
 SELECT EXISTS (
     SELECT 1
@@ -98,5 +143,15 @@ WHERE slot_id = $1
 
 func (q *Queries) MarkSlotBooked(ctx context.Context, slotID uuid.UUID) error {
 	_, err := q.db.Exec(ctx, markSlotBooked, slotID)
+	return err
+}
+
+const markSlotFree = `-- name: MarkSlotFree :exec
+UPDATE giki_padel.paddle_slots SET availability_status = 'FREE'
+WHERE slot_id = $1
+`
+
+func (q *Queries) MarkSlotFree(ctx context.Context, slotID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, markSlotFree, slotID)
 	return err
 }

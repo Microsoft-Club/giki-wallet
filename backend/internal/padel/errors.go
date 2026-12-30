@@ -13,5 +13,8 @@ var (
 	ErrSlotInPast         = errors.New("SLOT_IN_PAST", http.StatusConflict, "This slot has already started")
 	ErrSlotTaken          = errors.New("SLOT_TAKEN", http.StatusConflict, "Someone else just booked this slot")
 	ErrAlreadyBookedToday = errors.New("ALREADY_BOOKED_TODAY", http.StatusConflict, "You already have a padel booking on this day")
+	ErrBookingNotFound    = errors.New("BOOKING_NOT_FOUND", http.StatusNotFound, "Padel booking not found")
+	ErrAlreadyCancelled   = errors.New("ALREADY_CANCELLED", http.StatusConflict, "This booking is already cancelled")
+	ErrCancellationClosed = errors.New("CANCELLATION_CLOSED", http.StatusConflict, "Bookings can only be cancelled at least 3 hours before the slot starts")
 	ErrPriceNotConfigured = errors.New("PADEL_PRICE_NOT_CONFIGURED", http.StatusInternalServerError, "Padel prices are not configured")
 )

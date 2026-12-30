@@ -20,3 +20,19 @@ RETURNING booking_id,
 -- name: MarkSlotBooked :exec
 UPDATE giki_padel.paddle_slots SET availability_status = 'BOOKED'
 WHERE slot_id = $1;
+
+-- name: GetUserBookingForUpdate :one
+SELECT b.paddle_slot_id, b.is_cancelled, (b.payment * 100)::bigint AS paid_minor,
+    s.slot_date, s.start_time
+FROM giki_padel.paddle_booking b
+JOIN giki_padel.paddle_slots s ON s.slot_id = b.paddle_slot_id
+WHERE b.booking_id = $1 AND b.user_id = $2
+FOR UPDATE OF s, b;
+
+-- name: CancelBooking :exec
+UPDATE giki_padel.paddle_booking SET is_cancelled = TRUE
+WHERE booking_id = $1;
+
+-- name: MarkSlotFree :exec
+UPDATE giki_padel.paddle_slots SET availability_status = 'FREE'
+WHERE slot_id = $1;
