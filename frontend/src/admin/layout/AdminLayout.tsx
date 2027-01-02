@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { AdminNavbar } from '@/shared/components/layout';
-import { LayoutDashboard, Bus, Users, Settings, Clock, Receipt, Ticket, History, Shield } from 'lucide-react';
+import { LayoutDashboard, Bus, Users, Settings, Clock, Receipt, Ticket, History, Shield, CalendarDays } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/shared/stores/authStore';
 import { toast } from '@/lib/toast';
@@ -15,6 +15,7 @@ const adminNavItems = [
     // Operations Group
     { path: '/admin/trips', label: 'Trips', icon: Bus }, // Replaces "Routes" conceptually for day-to-day
     { path: '/admin/tickets', label: 'Tickets', icon: Ticket },
+    { path: '/admin/padel-slots', label: 'Padel Slots', icon: CalendarDays },
     // Management Group
     { path: '/admin/users', label: 'Users', icon: Users },
     { path: '/admin/transactions', label: 'Transactions', icon: Receipt },

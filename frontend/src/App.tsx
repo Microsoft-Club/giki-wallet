@@ -14,6 +14,7 @@ import { AdminProtectedRoute } from '@/admin/components/AdminProtectedRoute';
 import { TicketsPage as AdminTicketsPage } from '@/admin/modules/tickets/pages/TicketsPage';
 import { UsersPage } from '@/admin/modules/users/pages/UsersPage';
 import { TransactionsPage } from '@/admin/modules/transactions/pages/TransactionsPage';
+import { PadelSlotsPage } from '@/admin/modules/padel-slots';
 import { GatewayTransactionsPage } from '@/admin/modules/gateway-transactions/pages/GatewayTransactionsPage';
 import { HistoryPage } from '@/admin/modules/history/pages/HistoryPage';
 import { CreateTripPage } from '@/admin/modules/trips/pages/CreateTripPage';
@@ -265,6 +266,10 @@ const router = createBrowserRouter([
             {
                 path: '/admin/users',
                 element: <UsersPage />,
+            },
+            {
+                path: '/admin/padel-slots',
+                element: <PadelSlotsPage />,
             },
             {
                 path: '/admin/transactions',
